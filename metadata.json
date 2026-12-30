@@ -1,0 +1,6 @@
+{
+  "name": "Shree Car Accessories ERP",
+  "description": "Business ERP and GST Billing Management System for Shree Car Accessories, Vashi Navi Mumbai — covering quotations, GST invoicing, vehicle-linked billing, inventory, CRM, purchases, accounting, payroll, and reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

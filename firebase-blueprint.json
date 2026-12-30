@@ -1,0 +1,417 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authorized ERP user profile with role-based access control",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "manager", "accountant", "staff"] },
+        "status": { "type": "string", "enum": ["active", "pending", "inactive"] },
+        "department": { "type": "string", "maxLength": 80 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "BusinessSetting": {
+      "title": "BusinessSetting",
+      "description": "Business configuration, GSTIN, numbering series, tax rates, and fiscal year",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "legalName": { "type": "string", "maxLength": 160 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 300 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "pan": { "type": "string", "maxLength": 16 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 4 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "updatedAt"]
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "description": "Warehouse or stock storage location",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "address": { "type": "string", "maxLength": 300 },
+        "managerName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "status", "createdBy", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory product or billable service item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "itemType": { "type": "string", "enum": ["product", "service"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "hsnCode": { "type": "string", "maxLength": 20 },
+        "gstRate": { "type": "number" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "minStock": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sku", "itemType", "gstRate", "sellingPrice", "stockQty", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock transaction ledger entry",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "movementType": { "type": "string", "enum": ["opening", "purchase", "sale", "sales_return", "purchase_return", "stock_in", "stock_out", "transfer", "adjustment", "damaged"] },
+        "qtyChange": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "warehouse": { "type": "string", "maxLength": 120 },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "movementType", "qtyChange", "previousQty", "newQty", "createdBy", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "CRM customer profile with GST and ledger balances",
+      "type": "object",
+      "properties": {
+        "customerCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 4 },
+        "customerType": { "type": "string", "enum": ["B2B", "B2C"] },
+        "outstandingBalance": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerCode", "name", "customerType", "outstandingBalance", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Vendor/supplier record with bank and GST details",
+      "type": "object",
+      "properties": {
+        "supplierCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 4 },
+        "outstandingPayable": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierCode", "companyName", "outstandingPayable", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SalesInvoice": {
+      "title": "SalesInvoice",
+      "description": "GST Tax Invoice, Quotation, Proforma, Delivery Challan, Credit/Debit Note, Sales Order",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "enum": ["tax_invoice", "bill_of_supply", "proforma", "export", "credit_note", "debit_note", "delivery_challan", "receipt", "quotation", "sales_order", "enquiry"] },
+        "invoiceNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "invoiceDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "financialYear": { "type": "string", "maxLength": 20 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "vehicleNo": { "type": "string", "maxLength": 40 },
+        "supplyType": { "type": "string", "enum": ["intra", "inter", "export", "exempt", "nil", "zero"] },
+        "grandTotal": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "issued", "partially_paid", "paid", "approved", "converted", "cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "invoiceNo", "invoiceDate", "customerName", "supplyType", "grandTotal", "paidAmount", "balanceDue", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PurchaseInvoice": {
+      "title": "PurchaseInvoice",
+      "description": "Purchase Requisition, PO, GRN, Purchase Invoice, Debit Note, Purchase Return",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "enum": ["requisition", "po", "grn", "purchase_invoice", "debit_note", "purchase_return"] },
+        "docNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "docDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "grandTotal": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "approved", "received", "partially_paid", "paid", "cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "docNo", "docDate", "supplierName", "grandTotal", "paidAmount", "balanceDue", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment receipt, supplier payment, or contra entry",
+      "type": "object",
+      "properties": {
+        "voucherNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "paymentType": { "type": "string", "enum": ["receipt", "payment", "contra"] },
+        "partyType": { "type": "string", "enum": ["customer", "supplier", "internal"] },
+        "partyName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "upi", "bank", "cheque", "online"] },
+        "paymentDate": { "type": "string", "maxLength": 20 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voucherNo", "paymentType", "partyType", "partyName", "amount", "paymentMode", "paymentDate", "createdBy", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operating business expense with GST and approval status",
+      "type": "object",
+      "properties": {
+        "voucherNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "totalAmount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "upi", "bank", "cheque", "online"] },
+        "expenseDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voucherNo", "category", "title", "totalAmount", "paymentMode", "expenseDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Chart of Accounts ledger entry",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "group": { "type": "string", "enum": ["asset", "liability", "equity", "income", "expense"] },
+        "currentBalance": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "group", "currentBalance", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Balanced double-entry journal entry",
+      "type": "object",
+      "properties": {
+        "entryNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "entryDate": { "type": "string", "maxLength": 20 },
+        "voucherType": { "type": "string", "enum": ["journal", "sales", "purchase", "receipt", "payment", "expense", "contra", "payroll"] },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "narration": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryNo", "entryDate", "voucherType", "totalDebit", "totalCredit", "createdBy", "createdAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Staff profile and salary structure",
+      "type": "object",
+      "properties": {
+        "empCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 80 },
+        "basicSalary": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["empCode", "name", "basicSalary", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily employee attendance record",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["present", "late", "half_day", "leave", "absent"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "date", "status", "createdBy", "createdAt"]
+    },
+    "Payroll": {
+      "title": "Payroll",
+      "description": "Monthly payroll salary slip",
+      "type": "object",
+      "properties": {
+        "payrollNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "month": { "type": "number" },
+        "year": { "type": "number" },
+        "netSalary": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "approved", "paid"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["payrollNo", "employeeId", "employeeName", "month", "year", "netSalary", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "VaultDocument": {
+      "title": "VaultDocument",
+      "description": "Business document vault metadata",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSizeBytes": { "type": "number" },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "uploadedBy", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "System and business alert notification",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["low_stock", "overdue", "approval", "gst", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 400 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "message", "severity", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable financial and security audit trail entry",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "summary", "actorUid", "createdAt"]
+    },
+    "PublicStoreConfig": {
+      "title": "PublicStoreConfig",
+      "description": "Public-safe storefront metadata without private bank/tax identifiers",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 300 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "storeEnabled": { "type": "boolean" },
+        "deliveryCharge": { "type": "number" },
+        "freeDeliveryAbove": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "updatedAt"]
+    },
+    "PublicProduct": {
+      "title": "PublicProduct",
+      "description": "Public storefront catalog entry without internal purchase costs",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "itemType": { "type": "string", "enum": ["product", "service"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "gstRate": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sku", "itemType", "gstRate", "sellingPrice", "inStock", "status", "updatedAt"]
+    },
+    "StoreOrder": {
+      "title": "StoreOrder",
+      "description": "Online customer order placed from the Shree Car Accessories storefront",
+      "type": "object",
+      "properties": {
+        "orderNo": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "customerPhone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "vehicleNo": { "type": "string", "maxLength": 40 },
+        "fulfillmentType": { "type": "string", "enum": ["pickup_fitting", "home_delivery"] },
+        "paymentMethod": { "type": "string", "enum": ["cod_or_shop", "upi_on_delivery", "whatsapp_confirm"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "paid"] },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "fitting", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNo", "customerName", "customerPhone", "fulfillmentType", "paymentMethod", "paymentStatus", "totalAmount", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles and RBAC roles" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/BusinessSetting" }, "description": "Shree Car Accessories business configuration" },
+    "/warehouses/{warehouseId}": { "schema": { "$ref": "#/entities/Warehouse" }, "description": "Warehouses" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Products and services catalog" },
+    "/stock_movements/{movementId}": { "schema": { "$ref": "#/entities/StockMovement" }, "description": "Immutable stock movement history" },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "CRM customers" },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Vendors and suppliers" },
+    "/sales_invoices/{invoiceId}": { "schema": { "$ref": "#/entities/SalesInvoice" }, "description": "Sales documents and GST invoices" },
+    "/purchase_invoices/{purchaseId}": { "schema": { "$ref": "#/entities/PurchaseInvoice" }, "description": "Purchase documents" },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Receipts and payments" },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Business expenses" },
+    "/accounts/{accountId}": { "schema": { "$ref": "#/entities/Account" }, "description": "Chart of Accounts" },
+    "/journal_entries/{entryId}": { "schema": { "$ref": "#/entities/JournalEntry" }, "description": "Double-entry journals" },
+    "/employees/{employeeId}": { "schema": { "$ref": "#/entities/Employee" }, "description": "Staff records" },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/Attendance" }, "description": "Daily attendance" },
+    "/payroll/{payrollId}": { "schema": { "$ref": "#/entities/Payroll" }, "description": "Payroll salary slips" },
+    "/documents/{docId}": { "schema": { "$ref": "#/entities/VaultDocument" }, "description": "Document vault" },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Automated alerts" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit logs" },
+    "/public_store/{docId}": { "schema": { "$ref": "#/entities/PublicStoreConfig" }, "description": "Public storefront info" },
+    "/public_catalog/{productId}": { "schema": { "$ref": "#/entities/PublicProduct" }, "description": "Public e-commerce catalog" },
+    "/store_orders/{orderId}": { "schema": { "$ref": "#/entities/StoreOrder" }, "description": "Online customer orders" }
+  }
+}
