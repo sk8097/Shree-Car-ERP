@@ -1,0 +1,24 @@
+name: Build Desktop App
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Dependencies
+        run: npm install --legacy-peer-deps
+        
+      - name: Build Desktop App
+        run: npm run electron:build
+        
+      - name: Upload Windows App
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shree-Car-ERP-Portable
+          path: dist_electron/*.exe
