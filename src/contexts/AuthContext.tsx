@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -74,6 +76,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
+    const checkRedirect = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          const prof = await loadOrBootstrapProfile(result.user);
+          setProfile(prof);
+        }
+      } catch (err) {
+        console.error('Redirect result error:', err);
+      }
+    };
+    void checkRedirect();
+
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       setAuthError(null);
@@ -99,7 +114,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSigningIn(true);
     setAuthError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      // Use redirect for Capacitor/Electron apps to avoid unauthorized domain popup issues
+      const isNativeApp = window.location.protocol === 'capacitor:' || window.location.hostname === 'localhost';
+
+      if (isNativeApp) {
+        await signInWithRedirect(auth, googleProvider);
+      } else {
+        await signInWithPopup(auth, googleProvider);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled or failed.';
       setAuthError(msg);
